@@ -49,9 +49,9 @@ function Twins() {
         <ConfusableStep group={grp} onDone={(perfect = true) => { addStars(perfect ? 2 : 1); setPhase("trace"); }} />
       ) : (
         <div className="flex flex-col items-center gap-4">
-          <Instruction key={t} text={`Sekarang tulis huruf ${grp[t]}. Mulai dari titik hijau.`} />
+          <Instruction key={`say-${t}`} text={`Sekarang tulis huruf ${grp[t]}. Mulai dari titik hijau.`} />
           <div className="font-display text-4xl">{grp[t]}</div>
-          <TraceLetter key={t} strokes={LOWER[grp[t]]} onDone={() => (t + 1 < grp.length ? setT(t + 1) : (addStars(2), setWin(true)))} />
+          <TraceLetter key={`trace-${t}`} strokes={LOWER[grp[t]]} onDone={() => (t + 1 < grp.length ? setT(t + 1) : (addStars(2), setWin(true)))} />
         </div>
       )}
       {win && <Celebration stars={3} sticker="🏆" message="Luar biasa! Kamu jago membedakan huruf kembar!" onClose={() => { setWin(false); setG(null); }} />}
