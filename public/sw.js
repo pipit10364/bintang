@@ -7,7 +7,7 @@
  *   dibutuhkan sekaligus, supaya semua pelajaran sudah siap walau belum pernah dibuka.
  * Naikkan VERSION kalau logika service worker ini berubah.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `bintang-${VERSION}`;
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 const MAX_FILES = 600;
