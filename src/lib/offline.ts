@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LETTERS } from "@/data/letters";
 import { DIGITS } from "@/data/numbers";
 import { THEMES } from "@/data/english";
+import { surahAudioUrls } from "@/data/surahAudio";
 
 const WARM_KEY = "bintang-offline-warmed";
 const WARM_EVERY_MS = 6 * 3600 * 1000;
@@ -42,7 +43,7 @@ const readStamp = () => {
 
 async function askWarm() {
   const reg = await navigator.serviceWorker.ready;
-  reg.active?.postMessage({ type: "warm", urls: offlineUrls() });
+  reg.active?.postMessage({ type: "warm", urls: offlineUrls(), audio: surahAudioUrls() });
 }
 
 /** Panggil sekali saat aplikasi dibuka. Hanya jalan di versi yang sudah di-build (bukan npm run dev). */
