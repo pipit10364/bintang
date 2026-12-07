@@ -14,6 +14,7 @@ import { Route as BentukRouteImport } from './routes/bentuk'
 import { Route as CeritaRouteImport } from './routes/cerita'
 import { Route as GambarRouteImport } from './routes/gambar'
 import { Route as LatihanRouteImport } from './routes/latihan'
+import { Route as HafalanRouteImport } from './routes/hafalan'
 import { Route as InggrisRouteImport } from './routes/inggris'
 import { Route as KeluargaRouteImport } from './routes/keluarga'
 import { Route as KembarRouteImport } from './routes/kembar'
@@ -30,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 const BentukRoute = BentukRouteImport.update({
   id: '/bentuk',
   path: '/bentuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HafalanRoute = HafalanRouteImport.update({
+  id: '/hafalan',
+  path: '/hafalan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LatihanRoute = LatihanRouteImport.update({
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/cerita': typeof CeritaRoute
   '/gambar': typeof GambarRoute
   '/latihan': typeof LatihanRoute
+  '/hafalan': typeof HafalanRoute
   '/inggris': typeof InggrisRouteWithChildren
   '/keluarga': typeof KeluargaRoute
   '/kembar': typeof KembarRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/cerita': typeof CeritaRoute
   '/gambar': typeof GambarRoute
   '/latihan': typeof LatihanRoute
+  '/hafalan': typeof HafalanRoute
   '/inggris': typeof InggrisRouteWithChildren
   '/keluarga': typeof KeluargaRoute
   '/kembar': typeof KembarRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/cerita': typeof CeritaRoute
   '/gambar': typeof GambarRoute
   '/latihan': typeof LatihanRoute
+  '/hafalan': typeof HafalanRoute
   '/inggris': typeof InggrisRouteWithChildren
   '/keluarga': typeof KeluargaRoute
   '/kembar': typeof KembarRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/cerita'
     | '/gambar'
     | '/latihan'
+    | '/hafalan'
     | '/inggris'
     | '/keluarga'
     | '/kembar'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/cerita'
     | '/gambar'
     | '/latihan'
+    | '/hafalan'
     | '/inggris'
     | '/keluarga'
     | '/kembar'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
     | '/cerita'
     | '/gambar'
     | '/latihan'
+    | '/hafalan'
     | '/inggris'
     | '/keluarga'
     | '/kembar'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   CeritaRoute: typeof CeritaRoute
   GambarRoute: typeof GambarRoute
   LatihanRoute: typeof LatihanRoute
+  HafalanRoute: typeof HafalanRoute
   InggrisRoute: typeof InggrisRouteWithChildren
   KeluargaRoute: typeof KeluargaRoute
   KembarRoute: typeof KembarRoute
@@ -199,6 +212,13 @@ declare module '@tanstack/react-router' {
       path: '/bentuk'
       fullPath: '/bentuk'
       preLoaderRoute: typeof BentukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hafalan': {
+      id: '/hafalan'
+      path: '/hafalan'
+      fullPath: '/hafalan'
+      preLoaderRoute: typeof HafalanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/latihan': {
@@ -291,6 +311,7 @@ const rootRouteChildren: RootRouteChildren = {
   CeritaRoute: CeritaRoute,
   GambarRoute: GambarRoute,
   LatihanRoute: LatihanRoute,
+  HafalanRoute: HafalanRoute,
   InggrisRoute: InggrisRouteWithChildren,
   KeluargaRoute: KeluargaRoute,
   KembarRoute: KembarRoute,
