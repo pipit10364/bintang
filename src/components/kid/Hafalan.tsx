@@ -5,6 +5,7 @@ import { deleteClip, hasClip, saveClip, startRecording, useClipVersion } from "@
 import { playModel, playUrl, stopPlayback } from "@/lib/audioPlay";
 import { LISTEN_GOAL, progressOf, type HafalanState } from "@/lib/hafalanProgress";
 import { getClip } from "@/lib/recordings";
+import { bundledAudio } from "@/data/surahAudio";
 import { POSE_ORDER, SUBUH_STEPS, itemById, poseName, type HItem, type Pose } from "@/data/hafalan";
 import { vibrateNo, vibrateOk } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -118,6 +119,7 @@ export function ItemView({
   const [parentOpen, setParentOpen] = useState(false);
   const [parentShow, setParentShow] = useState(false);
   const hasModel = hasClip(item.say);
+  const hasQari = !hasModel && !!bundledAudio(item.say);
   const mine = childKey(item.id);
   const hasMine = hasClip(mine);
   useEffect(() => () => stopPlayback(), []);
@@ -198,7 +200,7 @@ export function ItemView({
           </button>
         ) : (
           <p className="text-xs text-muted-foreground">
-            {hasModel ? "✅ Memakai rekaman contoh." : "Belum ada rekaman contoh, jadi memakai suara mesin (kurang tepat untuk bacaan Arab). Minta ayah/ibu/guru merekam di bagian bawah."}
+            {hasModel ? "✅ Memakai rekaman contoh." : hasQari ? "✅ Memakai bacaan qari." : "Belum ada rekaman contoh, jadi memakai suara mesin (kurang tepat untuk bacaan Arab). Minta ayah/ibu/guru merekam di bagian bawah."}
           </p>
         )}
       </section>
