@@ -69,6 +69,45 @@ async function staleWhileRevalidate(req) {
   return hit || (await net) || Response.error();
 }
 
+/* Audio (mp3): disimpan utuh, lalu dilayani per potongan (Range) karena Safari/iOS menolak
+ * audio dari service worker kalau jawabannya bukan 206. */
+async function rangeFrom(req, res) {
+  const range = req.headers.get("range");
+  if (!range) return res;
+  const m = /bytes=(\d*)-(\d*)/.exec(range);
+  if (!m) return res;
+  const blob = await res.blob();
+  const size = blob.size;
+  let start = m[1] === "" ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let end = m[1] === "" || m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (start > end || start >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": res.headers.get("content-type") || "audio/mpeg",
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    },
+  });
+}
+
+async function audioFirstCache(req) {
+  const cache = await caches.open(CACHE);
+  let hit = await cache.match(req.url, { ignoreVary: true });
+  if (!hit) {
+    try {
+      const res = await fetch(req.url);
+      if (!res.ok) return fetch(req);
+      await cache.put(req.url, res.clone());
+      hit = res;
+    } catch {
+      return Response.error();
+    }
+  }
+  return rangeFrom(req, hit);
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -76,6 +115,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin === self.location.origin) {
     if (url.pathname.startsWith("/_serverFn") || url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return;
     if (req.mode === "navigate") return e.respondWith(pageFirstNetwork(req));
+    if (/^\/audio\//.test(url.pathname)) return e.respondWith(audioFirstCache(req));
     if (/^\/assets\//.test(url.pathname)) return e.respondWith(cacheFirst(req));
     if (isAsset(url.pathname)) return e.respondWith(staleWhileRevalidate(req));
     return;
@@ -89,7 +129,7 @@ const ATTR_URL = /(?:src|href)=["']([^"']+)["']/g;
 const JS_SPEC = /["'](\.{1,2}\/[^"'\s]+?\.(?:js|css))["']/g;
 const JS_ROOT = /["'](\/?assets\/[^"'\s]+?\.(?:js|css|woff2?|png|svg|webp))["']/g;
 
-async function warm(urls) {
+async function warm(urls, audio = []) {
   const cache = await caches.open(CACHE);
   const origin = self.location.origin;
   const queue = [];
@@ -133,6 +173,9 @@ async function warm(urls) {
     );
   }
 
+  // Audio bacaan: diunduh utuh supaya bisa diputar tanpa internet.
+  for (const a of audio) enqueue(a, origin);
+
   // File: JS dan CSS dibaca juga untuk menemukan potongan (chunk) dan huruf yang dipanggilnya.
   while (queue.length) {
     const batch = queue.splice(0, 6);
@@ -169,7 +212,7 @@ self.addEventListener("message", (e) => {
   if (!d || d.type !== "warm" || !Array.isArray(d.urls)) return;
   const port = e.source;
   e.waitUntil(
-    warm(d.urls).then(
+    warm(d.urls, Array.isArray(d.audio) ? d.audio : []).then(
       (r) => port && port.postMessage({ type: "warmed", ...r }),
       () => port && port.postMessage({ type: "warm-failed" }),
     ),
