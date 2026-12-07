@@ -308,6 +308,14 @@ function MenuContent() {
           <div className="text-3xl">🧩</div>
           <div className="mt-1 font-display text-base sm:text-lg">Latihan Seru</div>
         </Link>
+        <Link
+          to="/hafalan"
+          onClick={() => speak("Hafalan dan shalat")}
+          className="col-span-2 rounded-2xl bg-lilac p-4 text-center shadow-[0_5px_0_var(--border)]"
+        >
+          <div className="text-3xl">🕌</div>
+          <div className="mt-1 font-display text-base sm:text-lg">Hafalan & Shalat</div>
+        </Link>
       </section>
       {(profile.stickers.length > 0 || profile.numbers.length > 0) && (
         <section className="rounded-2xl bg-muted/60 p-4">
