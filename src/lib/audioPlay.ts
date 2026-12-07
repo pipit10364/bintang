@@ -1,5 +1,6 @@
-// Memutar suara contoh berulang kali: rekaman (ayah/ibu/guru) kalau ada, kalau tidak suara mesin.
+// Memutar suara contoh berulang kali: rekaman (ayah/ibu/guru) kalau ada, lalu audio qari bawaan, terakhir suara mesin.
 import { getClip } from "./recordings";
+import { bundledAudio } from "@/data/surahAudio";
 import { speak, stopSpeaking } from "./speech";
 
 let stopper: (() => void) | null = null;
@@ -52,10 +53,12 @@ export function playUrl(url: string, opts: PlayOpts = {}) {
   return cancel;
 }
 
-/** Putar bacaan contoh: rekaman kalau ada, kalau tidak suara mesin (kurang tepat untuk bacaan Arab). */
+/** Putar bacaan contoh: rekaman orang tua kalau ada, lalu audio qari bawaan, terakhir suara mesin (kurang tepat untuk bacaan Arab). */
 export function playModel(say: string, opts: PlayOpts = {}) {
   const clip = getClip(say);
   if (clip) return playUrl(clip.url, opts);
+  const qari = bundledAudio(say);
+  if (qari) return playUrl(qari, opts);
   stopPlayback();
   const times = opts.times ?? 1;
   let n = 0;
