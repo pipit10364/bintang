@@ -20,6 +20,7 @@ export function offlineUrls(): string[] {
     "/cerita",
     "/gambar",
     "/latihan",
+    "/hafalan",
     ...LETTERS.map((l) => `/huruf/${l.letter}`),
     ...DIGITS.map((d) => `/angka/${d}`),
     ...THEMES.map((t) => `/inggris/${t.id}`),
